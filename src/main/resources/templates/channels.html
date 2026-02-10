@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav.channels})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container">
+    <h2 class="mb-4"><i class="bi bi-mic"></i> <span th:text="#{nav.channels}">Channels</span></h2>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-striped table-hover mb-0">
+                <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Channel Name</th>
+                    <th>Total Time Spent</th>
+                    <th>Visits</th>
+                    <th>Avg Session</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c, i : ${channels}">
+                    <td th:text="${i.count}">1</td>
+                    <td class="fw-bold" th:text="${c.last_channel}">Lobby</td>
+                    <td th:text="${c.total_seconds / 3600} + ' h'">100 h</td>
+                    <td><span class="badge bg-secondary rounded-pill" th:text="${c.visits}">50</span></td>
+                    <td th:text="${c.avg_seconds / 60} + ' m'">15 m</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

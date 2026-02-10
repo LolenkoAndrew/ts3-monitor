@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav.graph})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container-fluid px-4">
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> This graph visualizes players who frequently play together in the same
+        channel.
+    </div>
+    <div id="network" style="height: 80vh; border: 1px solid #dee2e6; border-radius: 8px; background: white;"></div>
+</div>
+
+<script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+<script>
+    fetch('/api/graph-data')
+        .then(r => r.json())
+        .then(data => {
+            const nodes = new vis.DataSet(data.nodes.map(n => ({
+                id: n.id,
+                label: n.label,
+                value: n.value,
+                color: '#0d6efd'
+            })));
+
+            const edges = new vis.DataSet(data.edges.map(e => ({
+                from: e.from_id,
+                to: e.to_id,
+                value: e.value,
+                color: {color: '#adb5bd', highlight: '#198754'}
+            })));
+
+            new vis.Network(document.getElementById('network'), {nodes, edges}, {
+                nodes: {shape: 'dot', font: {face: 'Segoe UI', color: '#333'}},
+                physics: {stabilization: false, barnesHut: {gravitationalConstant: -3000}}
+            });
+        });
+</script>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

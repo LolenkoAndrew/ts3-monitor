@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav.geo})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container">
+    <h2 class="mb-4"><i class="bi bi-globe-americas"></i> <span th:text="#{nav.geo}">Geography</span></h2>
+    <div class="card p-3" style="height: 600px;">
+        <div id="regions_div" style="width: 100%; height: 100%;"></div>
+    </div>
+</div>
+
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+<script th:inline="javascript">
+    google.charts.load('current', {'packages': ['geochart']});
+    google.charts.setOnLoadCallback(() => {
+        const data = google.visualization.arrayToDataTable([[${geoData}]]);
+        new google.visualization.GeoChart(document.getElementById('regions_div')).draw(data, {
+            colorAxis: {colors: ['#e3f2fd', '#0d6efd']},
+            backgroundColor: '#ffffff'
+        });
+    });
+</script>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

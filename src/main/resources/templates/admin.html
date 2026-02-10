@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{admin.title})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 th:text="#{admin.title}">Admin</h2>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-outline-danger btn-sm" th:text="#{nav.logout}">Logout</button>
+        </form>
+    </div>
+
+    <div th:if="${param.success}" class="alert alert-success">Action successful!</div>
+    <div th:if="${param.deleted}" class="alert alert-warning">Stats deleted successfully.</div>
+    <div th:if="${param.reconnected}" class="alert alert-info">Reconnection command sent.</div>
+
+    <div class="card mb-4">
+        <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0">Bot Connection</h5>
+                <span th:if="${botConnected}" class="text-success"><i class="bi bi-circle-fill"></i> Connected</span>
+                <span th:unless="${botConnected}" class="text-danger"><i
+                        class="bi bi-circle-fill"></i> Disconnected</span>
+            </div>
+            <form th:action="@{/admin/reconnect}" method="post">
+                <button class="btn btn-warning" th:text="#{admin.reconnect}">Reconnect</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header fw-bold" th:text="#{admin.poke}">Poke</div>
+                <div class="card-body">
+                    <form th:action="@{/admin/action}" method="post">
+                        <input type="hidden" name="type" value="poke">
+                        <input type="text" name="message" class="form-control mb-2" placeholder="Message..." required>
+                        <button class="btn btn-primary w-100">Send</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header fw-bold" th:text="#{admin.broadcast}">Broadcast</div>
+                <div class="card-body">
+                    <form th:action="@{/admin/action}" method="post">
+                        <input type="hidden" name="type" value="broadcast">
+                        <input type="text" name="message" class="form-control mb-2" placeholder="Message..." required>
+                        <button class="btn btn-danger w-100">Send</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header fw-bold">Modal Message</div>
+                <div class="card-body">
+                    <form th:action="@{/admin/action}" method="post">
+                        <input type="hidden" name="type" value="modal">
+                        <input type="text" name="message" class="form-control mb-2" placeholder="Message..." required>
+                        <button class="btn btn-info text-white w-100">Send Modal</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-5">
+        <div class="card-header bg-dark text-white fw-bold">User Management (Delete Statistics)</div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped mb-0 align-middle">
+                    <thead>
+                    <tr>
+                        <th>Nickname</th>
+                        <th>Last Seen</th>
+                        <th class="text-end">Delete Stats (Last...)</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="u : ${users}">
+                        <td class="fw-bold">
+                            <a th:href="@{/profile(uuid=${u.client_uuid})}" class="text-decoration-none text-dark"
+                               th:text="${u.nickname}">User</a>
+                        </td>
+                        <td class="small text-muted"
+                            th:text="${#strings.substring(u.last_seen, 0, 16).replace('T', ' ')}">Date
+                        </td>
+                        <td class="text-end">
+                            <form th:action="@{/admin/delete-stats}" method="post" class="d-inline">
+                                <input type="hidden" name="uuid" th:value="${u.client_uuid}">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button type="submit" name="duration" value="30m" class="btn btn-outline-danger"
+                                            title="30 mins" onclick="return confirm('Delete last 30 minutes?')">30m
+                                    </button>
+                                    <button type="submit" name="duration" value="1h" class="btn btn-outline-danger"
+                                            title="1 hour" onclick="return confirm('Delete last 1 hour?')">1h
+                                    </button>
+                                    <button type="submit" name="duration" value="6h" class="btn btn-outline-danger"
+                                            title="6 hours" onclick="return confirm('Delete last 6 hours?')">6h
+                                    </button>
+                                    <button type="submit" name="duration" value="12h" class="btn btn-outline-danger"
+                                            title="12 hours" onclick="return confirm('Delete last 12 hours?')">12h
+                                    </button>
+                                    <button type="submit" name="duration" value="3d" class="btn btn-outline-danger"
+                                            title="3 days" onclick="return confirm('Delete last 3 days?')">3d
+                                    </button>
+                                    <button type="submit" name="duration" value="30d" class="btn btn-outline-danger"
+                                            title="30 days" onclick="return confirm('Delete last 30 days?')">30d
+                                    </button>
+                                    <button type="submit" name="duration" value="all" class="btn btn-danger fw-bold"
+                                            onclick="return confirm('WARNING: This will delete ALL history for this user. Are you sure?')">
+                                        ALL
+                                    </button>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

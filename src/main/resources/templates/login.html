@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav.login})}"></head>
+<body class="bg-light">
+
+<div class="container d-flex justify-content-center align-items-center" style="height: 100vh;">
+    <div class="card shadow p-4" style="max-width: 400px; width: 100%;">
+        <div class="text-center mb-3">
+            <i class="bi bi-shield-lock fs-1 text-primary"></i>
+            <h3 class="mt-2" th:text="#{nav.login}">Login</h3>
+        </div>
+
+        <div th:if="${param.error}" class="alert alert-danger text-center">
+            Invalid credentials
+        </div>
+        <div th:if="${param.logout}" class="alert alert-info text-center">
+            Logged out
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100" th:text="#{nav.login}">Login</button>
+        </form>
+        <div class="text-center mt-3">
+            <a href="/" class="text-muted text-decoration-none">Back to Home</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav.timemachine})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container">
+    <h2 class="mb-4"><i class="bi bi-clock-history"></i> <span th:text="#{nav.timemachine}">Time Machine</span></h2>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form action="/timemachine" method="get" class="row g-3 align-items-end">
+                <div class="col-auto">
+                    <label class="form-label fw-bold">Select Date:</label>
+                    <input type="date" name="date" class="form-control" th:value="${selectedDate}" required>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">Go</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${sessions != null}">
+        <h5 class="mb-3">Activity for <span th:text="${selectedDate}">Date</span></h5>
+        <div class="card">
+            <table class="table table-striped mb-0">
+                <thead>
+                <tr>
+                    <th>Who</th>
+                    <th>Time (UTC)</th>
+                    <th>Duration</th>
+                    <th>Channel</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${sessions}">
+                    <td><a th:href="@{/profile(uuid=${s.client_uuid})}" th:text="${s.nickname}">User</a></td>
+                    <td th:text="${#strings.substring(s.start_time, 11, 16)}">12:00</td>
+                    <td th:text="${s.duration_seconds / 60} + ' min'">10m</td>
+                    <td th:text="${s.last_channel}">Lobby</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

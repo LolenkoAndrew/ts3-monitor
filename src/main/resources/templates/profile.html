@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{app.title})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container">
+    <div class="d-flex align-items-center mb-4">
+        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow"
+             style="width: 64px; height: 64px; font-size: 2rem;">
+            <i class="bi bi-person-fill"></i>
+        </div>
+        <div class="ms-3">
+            <h2 class="mb-0 fw-bold" th:text="${stats.nickname}">Nickname</h2>
+            <div class="text-muted small">UUID: <span th:text="${param.uuid}"></span></div>
+        </div>
+    </div>
+
+    <div class="mb-4 d-flex flex-wrap gap-2">
+        <div th:each="b : ${badges}" class="badge bg-warning text-dark border p-2 d-flex align-items-center shadow-sm"
+             data-bs-toggle="tooltip" th:title="#{${b.desc}}">
+            <i th:class="'bi ' + ${b.icon} + ' me-2'"></i>
+            <span th:text="#{${b.name}}">Badge</span>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100 text-center border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small ls-1">Total Time</h6>
+                    <h3 class="fw-bold text-primary">
+                        <span th:text="${stats.total_sec / 3600}">0</span> <small class="fs-6 text-muted"
+                                                                                  th:text="#{unit.h}">h</small>
+                    </h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100 text-center border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small ls-1">Sessions</h6>
+                    <h3 class="fw-bold text-success" th:text="${stats.sessions}">0</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100 text-center border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small ls-1">Avg Session</h6>
+                    <h3 class="fw-bold text-info">
+                        <span th:text="${stats.avg_sec / 60}">0</span> <small class="fs-6 text-muted"
+                                                                              th:text="#{unit.m}">m</small>
+                    </h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100 text-center border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase small ls-1">Weekend</h6>
+                    <h3 class="fw-bold text-warning" th:text="${stats.weekend_sessions}">0</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-secondary mb-1" th:text="#{profile.first_seen}">First Login</h6>
+                        <div class="fs-5"
+                             th:text="${#strings.substring(stats.first_seen, 8, 10)} + '.' + ${#strings.substring(stats.first_seen, 5, 7)} + '.' + ${#strings.substring(stats.first_seen, 0, 4)} + ', ' + ${#strings.substring(stats.first_seen, 11, 16)}"></div>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold text-secondary mb-1" th:text="#{profile.last_seen}">Last Login</h6>
+                        <div class="fs-5"
+                             th:text="${#strings.substring(stats.last_seen, 8, 10)} + '.' + ${#strings.substring(stats.last_seen, 5, 7)} + '.' + ${#strings.substring(stats.last_seen, 0, 4)} + ', ' + ${#strings.substring(stats.last_seen, 11, 16)}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white fw-bold border-bottom-0">
+                    <i class="bi bi-people-fill text-primary"></i> <span
+                        th:text="#{profile.together}">Together Funner</span>
+                </div>
+                <div class="list-group list-group-flush">
+                    <div th:each="f : ${friends}"
+                         class="list-group-item d-flex justify-content-between align-items-center px-3 py-2 border-0">
+                        <a th:href="@{/profile(uuid=${f.client_uuid})}" class="fw-bold text-decoration-none text-dark"
+                           th:text="${f.nickname}">Friend</a>
+
+                        <span class="badge bg-light text-dark border">
+                            <span th:text="${f.overlap_sec / 3600}">0</span> <span th:text="#{unit.h}">h</span>
+                            <span th:text="${(f.overlap_sec % 3600) / 60}">0</span> <span th:text="#{unit.m}">m</span>
+                        </span>
+                    </div>
+                    <div th:if="${friends.empty}" class="text-center text-muted py-3 small">
+                        No shared sessions yet.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white fw-bold border-bottom-0">
+                    <i class="bi bi-hash text-success"></i> <span th:text="#{profile.channels}">Fav Channels</span>
+                </div>
+                <div class="list-group list-group-flush">
+                    <div th:each="c : ${topChannels}"
+                         class="list-group-item d-flex justify-content-between align-items-center px-3 py-2 border-0">
+                        <span class="text-truncate" style="max-width: 150px;" th:text="${c.last_channel}">Channel</span>
+                        <span class="badge bg-light text-dark border">
+                            <span th:text="${c.total_seconds / 3600}">0</span> <span th:text="#{unit.h}">h</span>
+                            <span th:text="${(c.total_seconds % 3600) / 60}">0</span> <span th:text="#{unit.m}">m</span>
+                        </span>
+                    </div>
+                    <div th:if="${topChannels.empty}" class="text-center text-muted py-3 small">
+                        No data yet.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white fw-bold">
+            <i class="bi bi-bar-chart-fill text-primary"></i> <span th:text="#{profile.rhythm}">Rhythm</span>
+        </div>
+        <div class="card-body">
+            <div style="height: 250px;">
+                <canvas id="rhythmChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-light fw-bold">
+            <i class="bi bi-clock-history"></i> History
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Channel</th>
+                    <th>Duration</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${history}">
+                    <td th:text="${#strings.substring(s.start_time, 0, 10)} + ' ' + ${#strings.substring(s.start_time, 11, 16)}">
+                        Date
+                    </td>
+                    <td th:text="${s.last_channel}">Channel</td>
+                    <td th:text="${s.duration_seconds / 60} + ' ' + #{unit.m}">Duration</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+    const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+</script>
+
+<script th:inline="javascript">
+    const hourlyData = [[${hourlyActivity}]];
+
+    if (document.getElementById('rhythmChart') && hourlyData) {
+        const ctx = document.getElementById('rhythmChart').getContext('2d');
+        const labels = Array.from({length: 24}, (_, i) => i + ":00");
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Sessions',
+                    data: hourlyData,
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {legend: {display: false}},
+                scales: {
+                    y: {beginAtZero: true, grid: {borderDash: [2, 4]}},
+                    x: {grid: {display: false}}
+                }
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

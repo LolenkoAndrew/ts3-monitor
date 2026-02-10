@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav.heatmap})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container">
+    <h2 class="mb-4"><i class="bi bi-grid-3x3"></i> <span th:text="#{nav.heatmap}">Activity Heatmap</span></h2>
+
+    <div class="card p-4 overflow-auto">
+        <table class="table table-bordered text-center mb-0" style="min-width: 800px;">
+            <thead class="table-light">
+            <tr>
+                <th>Day</th>
+                <th th:each="i : ${#numbers.sequence(0, 23)}" th:text="${i}">0</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="day, status : ${heatmapData}">
+                <td class="fw-bold text-muted">
+                    <span th:if="${status.index == 0}">Mon</span>
+                    <span th:if="${status.index == 1}">Tue</span>
+                    <span th:if="${status.index == 2}">Wed</span>
+                    <span th:if="${status.index == 3}">Thu</span>
+                    <span th:if="${status.index == 4}">Fri</span>
+                    <span th:if="${status.index == 5}">Sat</span>
+                    <span th:if="${status.index == 6}">Sun</span>
+                </td>
+                <td th:each="val : ${day}"
+                    th:style="'background-color: rgba(25, 135, 84, ' + ${val > 10 ? 1.0 : (val / 10.0)} + '); color: ' + ${val > 5 ? 'white' : 'black'}"
+                    th:text="${val > 0 ? val : ''}">
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
